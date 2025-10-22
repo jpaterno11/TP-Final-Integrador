@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { STORAGE_KEYS } from '../utils/constants';
 import { datosMock } from '../utils/mockData';
@@ -16,6 +16,12 @@ export const useApp = () => {
 export const AppProvider = ({ children }) => {
   const [movimientos, setMovimientos] = useLocalStorage(STORAGE_KEYS.MOVIMIENTOS, datosMock);
   const [temaOscuro, setTemaOscuro] = useLocalStorage(STORAGE_KEYS.TEMA, false);
+  const [notificacion, setNotificacion] = useState(null);
+
+  const mostrarNotificacion = (mensaje, tipo = 'success') => {
+    setNotificacion({ mensaje, tipo });
+    setTimeout(() => setNotificacion(null), 3000);
+  };
 
   const agregarMovimiento = (movimiento) => {
     const nuevoMovimiento = {
@@ -24,6 +30,7 @@ export const AppProvider = ({ children }) => {
       fecha: new Date(movimiento.fecha).toISOString()
     };
     setMovimientos(prev => [...prev, nuevoMovimiento]);
+    mostrarNotificacion('Movimiento agregado exitosamente');
   };
 
   const editarMovimiento = (id, movimientoActualizado) => {
@@ -34,10 +41,12 @@ export const AppProvider = ({ children }) => {
           : mov
       )
     );
+    mostrarNotificacion('Movimiento actualizado exitosamente');
   };
 
   const eliminarMovimiento = (id) => {
     setMovimientos(prev => prev.filter(mov => mov.id !== id));
+    mostrarNotificacion('Movimiento eliminado exitosamente', 'warning');
   };
 
   const limpiarDatos = () => {
@@ -51,11 +60,13 @@ export const AppProvider = ({ children }) => {
   const value = {
     movimientos,
     temaOscuro,
+    notificacion,
     agregarMovimiento,
     editarMovimiento,
     eliminarMovimiento,
     limpiarDatos,
-    toggleTema
+    toggleTema,
+    mostrarNotificacion
   };
 
   return (

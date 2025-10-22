@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useApp } from '../context/AppContext';
+import Notificacion from './Notificacion';
 import './Layout.css';
 
 const Layout = ({ children }) => {
@@ -52,6 +53,7 @@ const Layout = ({ children }) => {
           {children}
         </div>
       </main>
+      <Notificacion />
     </div>
   );
 };

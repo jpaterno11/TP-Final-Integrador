@@ -15,7 +15,7 @@ const validationSchema = Yup.object({
     .oneOf([TIPOS.INGRESO, TIPOS.GASTO], 'Tipo inválido')
     .required('El tipo es requerido'),
   monto: Yup.number()
-    .positive('El monto debe ser positivo')
+    .min(0.01, 'El monto debe ser mayor a 0')
     .required('El monto es requerido'),
   fecha: Yup.date()
     .max(new Date(), 'La fecha no puede ser futura')
@@ -34,9 +34,12 @@ const Nuevo = () => {
     fecha: new Date().toISOString().split('T')[0]
   };
 
-  const handleSubmit = (values, { setSubmitting }) => {
+  const maxDate = new Date().toISOString().split('T')[0];
+
+  const handleSubmit = (values, { setSubmitting, resetForm }) => {
     agregarMovimiento(values);
     setSubmitting(false);
+    resetForm();
     navigate('/');
   };
 
@@ -89,7 +92,7 @@ const Nuevo = () => {
                 id="monto"
                 name="monto"
                 step="0.01"
-                min="0"
+                min="0.01"
                 placeholder="0.00"
               />
               <ErrorMessage name="monto" component="div" className="error" />
@@ -101,7 +104,7 @@ const Nuevo = () => {
                 type="date"
                 id="fecha"
                 name="fecha"
-                max={new Date().toISOString().split('T')[0]}
+                max={maxDate}
               />
               <ErrorMessage name="fecha" component="div" className="error" />
             </div>
